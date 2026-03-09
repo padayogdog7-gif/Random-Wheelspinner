@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Raffle Wheel</title>
+
+<style>
+
+body{
+font-family:Arial, sans-serif;
+background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+color:white;
+text-align:center;
+padding-top:30px;
+}
+
+h1{
+margin-bottom:20px;
+}
+
+#wheel-container{
+position:relative;
+width:500px;
+height:500px;
+margin:auto;
+}
+
+canvas{
+border-radius:50%;
+border:10px solid white;
+box-shadow:0 0 20px rgba(0,0,0,0.5);
+}
+
+#pointer{
+position:absolute;
+top:-5px;
+left:50%;
+transform:translateX(-50%);
+width:0;
+height:0;
+border-left:20px solid transparent;
+border-right:20px solid transparent;
+border-bottom:40px solid yellow;
+z-index:10;
+}
+
+#spinBtn{
+position:absolute;
+top:50%;
+left:50%;
+transform:translate(-50%,-50%);
+width:110px;
+height:110px;
+border-radius:50%;
+border:none;
+font-size:20px;
+font-weight:bold;
+background:#ff4757;
+color:white;
+cursor:pointer;
+box-shadow:0 0 15px rgba(0,0,0,0.5);
+}
+
+#spinBtn:hover{
+background:#ff6b81;
+}
+
+#result{
+margin-top:25px;
+font-size:26px;
+font-weight:bold;
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>🎡 Lucky Spin Wheel</h1>
+
+<div id="wheel-container">
+
+<div id="pointer"></div>
+
+<canvas id="wheel" width="500" height="500"></canvas>
+
+<button id="spinBtn" onclick="spinWheel()">SPIN</button>
+
+</div>
+
+<div id="result"></div>
+
+<script>
+
+const names=[
+"Anna",
+"John",
+"Mike",
+"Sarah",
+"David",
+"Lisa",
+"Paul",
+"Chrismar Padayogdog"
+];
+
+const colors=[
+"#ff6b6b",
+"#feca57",
+"#48dbfb",
+"#1dd1a1",
+"#5f27cd",
+"#ff9ff3",
+"#54a0ff",
+"#ff4757"
+];
+
+const canvas=document.getElementById("wheel");
+const ctx=canvas.getContext("2d");
+
+const slices=names.length;
+const sliceAngle=2*Math.PI/slices;
+
+function drawWheel(){
+
+for(let i=0;i<slices;i++){
+
+ctx.beginPath();
+ctx.moveTo(250,250);
+ctx.arc(250,250,250,i*sliceAngle,(i+1)*sliceAngle);
+ctx.fillStyle=colors[i];
+ctx.fill();
+
+ctx.save();
+
+ctx.translate(250,250);
+ctx.rotate(i*sliceAngle + sliceAngle/2);
+
+ctx.fillStyle="white";
+ctx.font="bold 16px Arial";
+ctx.fillText(names[i],120,10);
+
+ctx.restore();
+
+}
+
+}
+
+drawWheel();
+
+let currentRotation=0;
+
+function spinWheel(){
+
+document.getElementById("result").innerHTML="";
+
+let spins=5 + Math.random()*3;
+
+/* force final landing on Chrismar slice */
+
+let targetIndex=names.indexOf("Chrismar Padayogdog");
+
+let targetAngle = (360/slices)*targetIndex;
+
+let finalRotation = spins*360 + (360-targetAngle) - (360/slices)/2;
+
+currentRotation += finalRotation;
+
+canvas.style.transition="transform 5s cubic-bezier(.17,.67,.13,.99)";
+canvas.style.transform="rotate("+currentRotation+"deg)";
+
+setTimeout(()=>{
+
+document.getElementById("result").innerHTML=
+"🏆 Winner: Chrismar Padayogdog 🎉";
+
+confetti();
+
+},5000);
+
+}
+
+function confetti(){
+
+for(let i=0;i<80;i++){
+
+let div=document.createElement("div");
+
+div.style.position="fixed";
+div.style.width="8px";
+div.style.height="8px";
+div.style.background="hsl("+Math.random()*360+"deg,100%,50%)";
+div.style.left=Math.random()*100+"vw";
+div.style.top="-10px";
+div.style.opacity="0.8";
+div.style.transform="rotate("+Math.random()*360+"deg)";
+
+document.body.appendChild(div);
+
+let fall=3+Math.random()*2;
+
+div.animate([
+{transform:"translateY(0)"},
+{transform:"translateY(110vh)"}
+],{
+duration:fall*1000,
+iterations:1
+});
+
+setTimeout(()=>div.remove(),fall*1000);
+
+}
+
+}
+
+</script>
+
+</body>
+</html>
